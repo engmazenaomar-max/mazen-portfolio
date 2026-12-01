@@ -1,0 +1,44 @@
+'use client';
+import { useState } from 'react';
+import { copy } from '../copy';
+import init from '../../content/overrides.json';
+type T = { title: string; type: string; desc: string };
+type P = { en: T; ar: T; url: string };
+type L = 'en' | 'ar';
+type D = { en: Record<string, string>; ar: Record<string, string>; colors: Record<string, string>; links: Record<string, string>; projects: P[] };
+const keys = (l: L) => ['h1a', 'h1b', ...Object.entries(copy[l]).filter(([, v]) => typeof v === 'string').map(([k]) => k)];
+const def = (l: L, k: string) => { const v = (copy[l] as Record<string, unknown>)[k]; return typeof v === 'string' ? v : ''; };
+const blank = (): P => ({ en: { title: '', type: '', desc: '' }, ar: { title: '', type: '', desc: '' }, url: '' });
+const linkDefs: Record<string, string> = { email: 'eng.mazen.a.omar@gmail.com', phone: '+20 102 014 9404', linkedin: 'https://www.linkedin.com/in/mazen-omar-13b0b7419', github: 'https://github.com/engmazenaomar-max' };
+const colorDefs: Record<string, string> = { cyan: '#42d9f5', amber: '#ffb23e', indigo: '#8b9bff' };
+
+export default function Admin() {
+  const [pw, setPw] = useState(''); const [ok, setOk] = useState(false); const [msg, setMsg] = useState(''); const [tab, setTab] = useState<L | 'more'>('en');
+  const [d, setD] = useState<D>({ en: {}, ar: {}, colors: {}, links: {}, projects: [], ...(init as object) } as D);
+  const call = async (action: string) => { const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, password: pw, data: d }) }); return { r, j: await r.json().catch(() => ({})) }; };
+  const login = async () => { const { r } = await call('verify'); r.ok ? (setOk(true), setMsg('')) : setMsg(r.status === 503 ? 'ADMIN_PASSWORD غير مضبوط على السيرفر' : 'كلمة السر غلط'); };
+  const save = async () => {
+    setMsg('جاري الحفظ…'); const { r, j } = await call('save');
+    if (r.ok) setMsg(j.mode === 'github' ? 'تم الحفظ ✓ الموقع هيتحدث خلال دقيقة تقريبًا' : 'تم الحفظ محليًا ✓');
+    else if (r.status === 501) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })); a.download = 'overrides.json'; a.click(); setMsg('مفيش ربط GitHub، فنزّلت لك الملف. حطه في مجلد content وارفعه'); }
+    else setMsg('فشل الحفظ (' + (j.error || r.status) + ')');
+  };
+  const upd = (g: 'en' | 'ar' | 'colors' | 'links', k: string, v: string) => setD(p => { const n = { ...p[g] }; if (v) n[k] = v; else delete n[k]; return { ...p, [g]: n }; });
+  const setProj = (i: number, f: (p: P) => P) => setD(p => ({ ...p, projects: p.projects.map((x, j) => j === i ? f(x) : x) }));
+  if (!ok) return <main className="admin"><div className="admin-box"><h1>لوحة التحكم</h1><input type="password" value={pw} placeholder="كلمة السر" onChange={e => setPw(e.target.value)} onKeyDown={e => e.key === 'Enter' && login()} /><button className="button-primary" onClick={login}>دخول</button>{msg && <p className="form-err">{msg}</p>}</div></main>;
+  return <main className="admin" dir="rtl"><div className="admin-box wide">
+    <div className="admin-top"><h1>تعديل الموقع</h1><a href="/" target="_blank">فتح الموقع ↗</a></div>
+    <div className="admin-tabs">{(['en', 'ar', 'more'] as const).map(t => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t === 'en' ? 'النصوص EN' : t === 'ar' ? 'النصوص عربي' : 'ألوان وروابط ومشاريع'}</button>)}</div>
+    <p className="admin-hint">سيب الخانة فاضية عشان ترجع للنص الأصلي.</p>
+    {tab !== 'more' && keys(tab).map(k => <label key={k}><span>{k === 'h1a' ? 'العنوان الرئيسي: السطر الأول' : k === 'h1b' ? 'العنوان الرئيسي: السطر الملوّن' : k}</span><textarea dir={tab === 'ar' ? 'rtl' : 'ltr'} rows={def(tab, k).length > 90 ? 4 : 1} placeholder={def(tab, k)} value={d[tab][k] ?? ''} onChange={e => upd(tab, k, e.target.value)} /></label>)}
+    {tab === 'more' && <>
+      <h2>الألوان</h2><div className="admin-colors">{Object.keys(colorDefs).map(k => <label key={k}><span>{k}</span><input type="color" value={d.colors[k] || colorDefs[k]} onChange={e => upd('colors', k, e.target.value)} /><button onClick={() => upd('colors', k, '')}>الأصلي</button></label>)}</div>
+      <h2>بيانات التواصل</h2>{Object.keys(linkDefs).map(k => <label key={k}><span>{k}</span><input dir="ltr" placeholder={linkDefs[k]} value={d.links[k] ?? ''} onChange={e => upd('links', k, e.target.value)} /></label>)}
+      <h2>مشاريع إضافية</h2>{d.projects.map((p, i) => <div className="admin-proj" key={i}><button className="del" onClick={() => setD(x => ({ ...x, projects: x.projects.filter((_, j) => j !== i) }))}>حذف المشروع</button>
+        {(['en', 'ar'] as const).map(l => <div key={l}><b>{l === 'en' ? 'English' : 'عربي'}</b>{(['title', 'type', 'desc'] as const).map(f => <input key={f} dir={l === 'ar' ? 'rtl' : 'ltr'} placeholder={f === 'title' ? 'اسم المشروع' : f === 'type' ? 'النوع / التقنيات' : 'الوصف'} value={p[l][f]} onChange={e => setProj(i, q => ({ ...q, [l]: { ...q[l], [f]: e.target.value } }))} />)}</div>)}
+        <input dir="ltr" placeholder="رابط المشروع (اختياري)" value={p.url} onChange={e => setProj(i, q => ({ ...q, url: e.target.value }))} /></div>)}
+      <button className="button-ghost" onClick={() => setD(x => ({ ...x, projects: [...x.projects, blank()] }))}>+ إضافة مشروع</button>
+    </>}
+    <div className="admin-save"><button className="button-primary" onClick={save}>حفظ ونشر</button><span>{msg}</span></div>
+  </div></main>;
+}
