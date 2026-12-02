@@ -100,3 +100,114 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 [data-theme=light] .portrait-frame{background:linear-gradient(145deg,#9be9df,#dbe7f3 50%,#fff)}
 [data-theme=light] .gears polygon{fill:#fff}
 [data-theme=light] .toast{color:#0b1a2a}
+.section,.objective-section,.contact-section{content-visibility:auto;contain-intrinsic-size:auto 700px}
+.assistant-panel{bottom:120px!important}
+.owner-link{color:#3a4b5d;opacity:.4;display:inline-flex;padding:6px;transition:.2s}.owner-link:hover{opacity:1;color:var(--cyan)}
+.mascot{position:fixed;left:0;top:0;width:84px;height:101px;z-index:25;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform;filter:drop-shadow(0 10px 12px #0009) drop-shadow(0 0 16px #2de2c833);outline-offset:6px}
+.mascot:active{cursor:grabbing}
+.mascot svg{width:100%;height:100%;display:block;overflow:visible;transform-origin:50% 100%;animation:mbob 3s ease-in-out infinite}
+.mascot.grab svg{animation:mwig .25s ease-in-out infinite alternate}.mascot.fly svg{animation:mwig .3s ease-in-out infinite alternate;--a:22deg}.mascot.dizzy svg{animation:mwob .5s ease-in-out infinite alternate}
+@keyframes mbob{50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes mwig{from{transform:rotate(calc(var(--a,9deg)*-1))}to{transform:rotate(var(--a,9deg))}}
+@keyframes mwob{from{transform:rotate(-14deg) translateX(-3px)}to{transform:rotate(14deg) translateX(3px)}}
+.m-bulb{animation:mblink 1.4s ease-in-out infinite}@keyframes mblink{50%{opacity:.35}}
+.m-eyes{transform-box:fill-box;transform-origin:center;animation:meye 4.5s infinite}@keyframes meye{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.m-spin{transform-box:fill-box;transform-origin:center;animation:mrot .6s linear infinite}@keyframes mrot{to{transform:rotate(360deg)}}
+.m-arm{transform-box:fill-box;transform-origin:50% 0}.mascot.happy .r{animation:mwave .3s ease-in-out infinite alternate}@keyframes mwave{to{transform:rotate(-55deg)}}
+.mascot-say{position:absolute;bottom:106%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0d1a29;border:1px solid #2de2c866;color:#d9faff;padding:8px 13px;border-radius:14px;font-size:12px;box-shadow:0 8px 30px #0008;animation:rise .25s ease-out;pointer-events:none}
+[data-theme=light] .mascot-say{background:#fff;color:#0b1a2a}
+@media(max-width:800px),(pointer:coarse){
+.noise,.gears,.cursor-glow{display:none}
+.header,.floating-chip,.assistant-panel{backdrop-filter:none!important}
+.hero:before,.portrait-glow{animation:none!important;filter:none!important}
+.portrait-frame{animation:none!important;transition:none;will-change:auto}
+.floating-chip,.orbit,.scroll-track span{animation:none!important}
+.hero h1 span{animation:none;background:none;-webkit-text-fill-color:currentColor;color:var(--cyan)}
+.fx::before{display:none}.robot-car{filter:none}
+.marquee>div{animation-duration:80s}
+.assistant-panel{bottom:112px!important}
+.mascot{width:70px;height:84px}
+}
+/* Portrait emerging from the background */
+.portrait-wrap::before{content:'';position:absolute;left:50%;top:44%;width:470px;height:470px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#2de2c833 0,#8b9bff1f 42%,transparent 70%)}
+.portrait-frame{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;overflow:visible!important;animation:none!important;width:min(390px,88%);height:540px;-webkit-mask-image:linear-gradient(#000 60%,transparent 97%);mask-image:linear-gradient(#000 60%,transparent 97%)}
+.portrait{border-radius:0!important;object-fit:cover;object-position:center top;filter:drop-shadow(0 0 26px #2de2c840)!important}
+.portrait-wrap{height:560px}
+@media(max-width:650px){.portrait-frame{width:min(310px,84%);height:430px}.portrait-wrap{height:450px}.portrait-wrap::before{width:330px;height:330px}.portrait{filter:none!important}}
+[data-theme=light] .portrait{filter:drop-shadow(0 8px 20px #0b1a2a40)!important}
+/* Mezo 3D + extras */
+.mascot.m3d{width:112px;height:132px}.m3d-host{width:100%;height:100%;pointer-events:none}.m3d-host canvas{display:block;width:100%!important;height:100%!important}
+.book-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:60px}.book-row span{font-size:12px;color:#8fa1b3}.book-row a{border:0}
+.install-btn{display:inline-flex;align-items:center;gap:7px;background:none;border:1px solid #2de2c855;color:var(--cyan);font:600 11px inherit;font-family:inherit;padding:7px 12px;border-radius:20px;cursor:pointer}
+.install-tip{width:100%;font-size:11px;color:#8fa1b3;margin:6px 0 0}
+/* Hero: smaller portrait that rises out of the tech grid */
+.portrait-wrap{height:520px}
+.portrait-frame{width:min(300px,78%);height:430px;-webkit-mask-image:linear-gradient(#000 52%,transparent 96%);mask-image:linear-gradient(#000 52%,transparent 96%)}
+.portrait{filter:saturate(1.05) contrast(1.04) drop-shadow(0 0 26px #2de2c840)!important}
+.stage{position:absolute;inset:0;pointer-events:none}
+.stage-text{position:absolute;top:5%;left:50%;transform:translateX(-50%);font:800 clamp(52px,7vw,100px)/1 var(--mono);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px #2de2c84d;white-space:nowrap}
+.stage-floor{position:absolute;left:50%;bottom:8px;width:560px;height:230px;transform:translateX(-50%) perspective(420px) rotateX(64deg);background-image:linear-gradient(#2de2c855 1px,transparent 1px),linear-gradient(90deg,#2de2c855 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 18%,transparent 68%);mask-image:radial-gradient(ellipse at 50% 30%,#000 18%,transparent 68%)}
+.stage-floor::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,#2de2c866,transparent 60%)}
+[data-theme=light] .stage-text{-webkit-text-stroke-color:#0a9d8f66}[data-theme=light] .stage-floor{background-image:linear-gradient(#0a9d8f55 1px,transparent 1px),linear-gradient(90deg,#0a9d8f55 1px,transparent 1px)}
+@media(max-width:650px){.portrait-frame{width:min(250px,72%);height:350px}.portrait-wrap{height:420px}.stage-floor{width:340px;height:150px}.stage-text{font-size:46px}}
+/* Mezo sprite mascot */
+.mascot,.mascot.m3d{width:92px;height:106px}
+.mascot .m-bob{width:100%;height:100%;transform-origin:50% 100%;animation:mbob 3s ease-in-out infinite}
+.mascot.grab .m-bob{animation:mwig .25s ease-in-out infinite alternate}.mascot.fly .m-bob{animation:mwig .3s ease-in-out infinite alternate;--a:22deg}.mascot.dizzy .m-bob{animation:mwob .5s ease-in-out infinite alternate}
+.m-tilt{position:relative;width:100%;height:100%;transition:transform .15s ease-out}
+.m-tilt img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;opacity:0;pointer-events:none;-webkit-user-drag:none}.m-tilt img.on{opacity:1}
+.assistant-avatar{overflow:hidden;background:#2de2c81a}.assistant-avatar img{width:100%;height:100%;object-fit:contain;object-position:bottom}
+@media(max-width:800px),(pointer:coarse){.mascot{width:76px;height:88px}}
+/* --- cleanup: remove circles/floor around the portrait --- */
+.portrait-wrap::before,.portrait-wrap::after,.orbit,.portrait-glow,.stage-floor{display:none!important}
+.portrait-frame{transform:none!important}.portrait{filter:none!important}
+/* --- full-body Mezo --- */
+.mascot{width:62px;height:155px}.mascot.m3d{width:150px;height:230px}
+.mascot.m3d .m-bob{animation:none!important}
+.m-sprite{width:100%;height:100%;object-fit:contain;object-position:bottom;pointer-events:none;-webkit-user-drag:none;display:block}
+.mascot-say{bottom:100%}
+@media(max-width:800px),(pointer:coarse){.mascot{width:62px;height:155px}}
+/* --- project cards & pages --- */
+.status-pill{display:inline-block;margin-top:10px;padding:5px 11px;border-radius:20px;border:1px solid #ffb23e66;background:#ffb23e14;color:var(--amber);font:600 11px var(--mono)}
+.project-more{position:absolute;bottom:22px;inset-inline-end:24px;color:var(--cyan);font-size:12px;font-weight:700;text-decoration:none}.project-more:hover{text-decoration:underline}
+.pv-wrap{display:grid;place-items:center;background:linear-gradient(145deg,#0c1a28,#08111c)}
+.pv{width:100%;height:100%;max-height:100%}
+.pv-box{fill:#0d1a29;stroke:var(--teal);stroke-width:2}.pv-water{fill:#2de2c833}.pv-line{stroke:var(--teal);stroke-width:2;fill:none;stroke-linecap:round}
+.pv-flow{stroke:var(--amber);stroke-width:3;fill:none;stroke-dasharray:6 8;animation:pvflow 1s linear infinite}@keyframes pvflow{to{stroke-dashoffset:-14}}
+.pv-drop,.pv-sun{fill:var(--amber)}.pv-prop{fill:#8b9bff88;stroke:#8b9bff}.pv-scan{fill:#2de2c822;animation:pvscan 2s ease-in-out infinite}@keyframes pvscan{50%{opacity:.35}}
+.pv-spin{transform-box:fill-box;transform-origin:center;animation:mrot 3s linear infinite}.pv-slow{animation-duration:14s}.pv-fast{animation-duration:.5s}
+.proj-page{min-height:100vh;padding-bottom:80px}
+.proj-bar{display:flex;justify-content:space-between;align-items:center;padding-top:26px;padding-bottom:10px}.proj-bar a{display:inline-flex;align-items:center;gap:8px;color:var(--cyan);text-decoration:none;font-size:13px}
+.proj-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center;padding-top:50px;padding-bottom:50px}
+.proj-hero h1{font-size:clamp(34px,5vw,58px);line-height:1.1;margin:14px 0 8px}.proj-type{color:var(--cyan);font:12px var(--mono);margin:0 0 18px}.proj-sum{color:#a4b4c6;line-height:1.9;max-width:560px}
+.proj-visual{height:300px;border:1px solid var(--line);background:linear-gradient(145deg,#0c1a28,#08111c);display:grid;place-items:center;padding:20px}
+.proj-link2{margin-top:22px;display:inline-flex}
+.proj-body h2{margin:44px 0 16px;font-size:22px}.proj-points{margin:0;padding-inline-start:20px;display:grid;gap:10px;color:#b9c8d7;line-height:1.8}
+.proj-video{width:100%;aspect-ratio:16/9;border:1px solid var(--line);background:#000}.proj-video iframe{width:100%;height:100%;border:0}
+.proj-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.proj-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--line)}
+.media-soon{padding:34px;border:1px dashed #2de2c866;color:#7f95ab;font-size:13px;text-align:center}
+.proj-more-list{display:flex;flex-direction:column;gap:10px}.proj-more-list a{color:var(--cyan);text-decoration:none;font-size:14px}
+@media(max-width:800px){.proj-hero{grid-template-columns:1fr;gap:30px}.proj-visual{height:230px}}
+[data-theme=light] :is(.pv-box,.proj-visual,.pv-wrap){background:#fff}[data-theme=light] .proj-sum,[data-theme=light] .proj-points{color:#44586d}
+/* --- footer extras & visitors --- */
+.footer-link{color:#7f95ab;font-size:12px;text-decoration:none;margin-inline-start:14px}.footer-link:hover{color:var(--cyan)}
+.visits{display:inline-flex;align-items:center;gap:6px;color:#7f95ab;font:12px var(--mono);margin-inline-start:14px}
+/* --- printable CV --- */
+.cv-page{min-height:100vh;background:#e9edf2;color:#111;padding:26px 14px 60px}
+.cv-actions{max-width:820px;margin:0 auto 16px;display:flex;gap:10px;align-items:center}.cv-actions a{color:#0a7f74;margin-inline-end:auto;font-size:14px}
+.cv-actions button{padding:9px 16px;border:1px solid #c5d0db;background:#fff;color:#111;cursor:pointer;font:600 13px inherit;font-family:inherit}.cv-actions .on{background:#0a9d8f;color:#fff;border-color:#0a9d8f}
+.cv-sheet{max-width:820px;margin:0 auto;background:#fff;padding:44px 50px;box-shadow:0 10px 40px #0002;line-height:1.7;font-size:14px}
+.cv-sheet h1{margin:0;font-size:34px;color:#0b1a2a}.cv-role{margin:4px 0 8px;color:#0a7f74;font-weight:700}.cv-contact{margin:0 0 18px;color:#44586d;font-size:12.5px}
+.cv-sheet h2{margin:22px 0 6px;padding-bottom:4px;border-bottom:2px solid #0a9d8f;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:#0b1a2a}
+.cv-sheet p{margin:4px 0}.cv-proj{margin:8px 0}.cv-proj i{color:#6b7c8e;font-size:12px}.cv-proj p{color:#333}
+@media print{@page{size:A4;margin:12mm}.no-print,.noise,.progress,.cursor-glow,.mascot,.toast{display:none!important}html,body{background:#fff!important}.cv-page{padding:0;background:#fff}.cv-sheet{box-shadow:none;max-width:none;padding:0}}
+/* --- Mezo: composited full-body art (no 3D model) --- */
+.mascot,.mascot.m3d{width:84px;height:210px}
+.mascot .m-bob{animation:mbob 3s ease-in-out infinite!important}
+.mascot.grab .m-bob{animation:mwig .25s ease-in-out infinite alternate!important}.mascot.fly .m-bob{animation:mwig .3s ease-in-out infinite alternate!important}.mascot.dizzy .m-bob{animation:mwob .5s ease-in-out infinite alternate!important}
+.m-tilt{position:relative;width:100%;height:100%;transition:transform .15s ease-out}
+.m-tilt .m-sprite{position:absolute;inset:0;opacity:0}.m-tilt .m-sprite.on{opacity:1}
+.mascot{filter:drop-shadow(0 12px 14px #0009)}
+@media(max-width:800px),(pointer:coarse){.mascot{width:62px;height:155px}}
+.footer-credit{padding:18px 0 26px;text-align:center;font-size:13px;font-weight:600;color:#9fb2c4;border-top:1px solid var(--line);margin-top:6px}
+[data-theme=light] .footer-credit{color:#44586d}
