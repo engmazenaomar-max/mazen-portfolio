@@ -37,6 +37,11 @@ export default function Mascot({ lang, open, thinking, onToggle }: { lang: 'en' 
     const id = window.setInterval(() => { if (s.current.drag || document.hidden || moodRef.current !== 'idle') return; const l = ['hop', 'look', 'stretch', 'tap', 'bounce']; doAct(l[Math.floor(Math.random() * l.length)]); }, 6500);
     return () => clearInterval(id);
   }, []);
+  useEffect(() => { // section-aware comments
+    const io = new IntersectionObserver(es => es.forEach(e => { const k = (e.target as HTMLElement).dataset.mezo || ''; if (e.isIntersecting && LINES[k] && !seen.current.has(k) && !s.current.drag) { seen.current.add(k); talk(LINES[k][ar ? 1 : 0], 2800); if (moodRef.current === 'idle') doAct('hop', 700); } }), { rootMargin: '-35% 0px -35% 0px' });
+    document.querySelectorAll('[data-mezo]').forEach(n => io.observe(n)); return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ar]);
   const step = () => {
     const q = s.current, d = dim(), W = innerWidth - d.w, H = innerHeight - d.h;
     q.vy += 0.7; q.x += q.vx; q.y += q.vy;

@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Pulse from './Pulse';
 import Mascot from './Mascot';
 import PWA from './PWA';
@@ -58,6 +58,8 @@ export default function Home() {
     addEventListener('scroll', sc, { passive: true }); if (!matchMedia('(pointer: coarse)').matches) addEventListener('pointermove', mv); sc();
     return () => { removeEventListener('scroll', sc); removeEventListener('pointermove', mv); };
   }, []);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { const el = bodyRef.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); }, [messages, assistantLoading, assistantError]);
   const ask = async (override?: string) => {
     const trimmed = (override ?? question).trim();
     const replyAr = assistantLocale === 'Auto' ? isArabicText(trimmed) : assistantLocale.startsWith('Arabic');
@@ -137,8 +139,8 @@ export default function Home() {
     <AnimatePresence>{chatOpen && <motion.div className="assistant-panel" initial={{opacity:0,y:20,scale:.94}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:16,scale:.97}} transition={{type:'spring', stiffness:260, damping:24}}>
       <div className="assistant-head"><div className="assistant-avatar"><img src="/mezo/happy.webp" alt="Mezo"/></div><div className="assistant-title"><strong>{t.assistant}</strong><small><span className="assistant-live-dot"/> {isAr?'مساعد متعدد اللغات':'Multilingual AI assistant'}</small></div><button onClick={()=>setChatOpen(false)} aria-label="Close assistant"><X size={18}/></button></div>
       <div className="assistant-controls"><label>{isAr?'لغة ولهجة الرد':'Reply language & dialect'}<select value={assistantLocale} onChange={e=>setAssistantLocale(e.target.value as AssistantLocale)}><option value="Auto">{isAr?'تلقائي (نفس لغتك)':'Auto (match my language)'}</option><option value="Arabic (Egyptian dialect)">العربية — اللهجة المصرية</option><option value="Arabic (Modern Standard)">العربية الفصحى</option><option value="Arabic (Gulf dialect)">العربية — الخليجية</option><option value="Arabic (Levantine dialect)">العربية — الشامية</option><option value="English">English</option><option value="French">Français</option><option value="Spanish">Español</option><option value="German">Deutsch</option><option value="Turkish">Türkçe</option></select></label></div>
-      <div className="assistant-body">
-        <div className="assistant-message">{isAr?'أهلًا! أنا مساعد مازن. اسألني عن دراسته أو مهاراته أو مشاريعه أو فرص التدريب والتواصل.':'Hi! I’m Mazen’s portfolio assistant. Ask me about his studies, skills, projects, internship interests, or contact details.'}</div>
+      <div className="assistant-body" ref={bodyRef}>
+        <div className="assistant-message">{isAr?'أهلًا! أنا ميزو، مساعد مازن 👋 اسألني عن دراسته أو مهاراته أو مشاريعه أو فرص التدريب والتواصل.':'Hi! I’m Mezo, Mazen’s portfolio assistant 👋 Ask me about his studies, skills, projects, internship interests, or contact details.'}</div>
         {messages.length===0 && <div className="assistant-chips">{chips[lang].map(c=><button key={c} onClick={()=>ask(c)}>{c}</button>)}</div>}
         {messages.map((m,i)=><div key={i} className={`assistant-message ${m.role==='assistant'?'assistant-reply':'assistant-user'}`}>{m.content}</div>)}
         {assistantLoading && <div className="assistant-message assistant-reply assistant-typing"><i/><i/><i/>{isAr?'بيكتب الرد…':'Thinking…'}</div>}
