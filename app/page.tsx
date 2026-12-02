@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import Pulse from './Pulse';
 import Mascot from './Mascot';
 import PWA from './PWA';
+import { faq, isArabicText } from '../lib/faq';
 import Visits from './Visits';
 import ProjectVisual from './ProjectVisual';
 import { projects, statusText, type Status } from '../lib/projects';
@@ -23,29 +24,7 @@ import { ArrowDown, ArrowUpRight, Bot, Cpu, Github, Globe2, Linkedin, Mail, Menu
 type Lang = 'en' | 'ar';
 type AssistantMessage = { role: 'user' | 'assistant'; content: string };
 type AssistantLocale = 'Auto' | 'English' | 'Arabic (Egyptian dialect)' | 'Arabic (Modern Standard)' | 'Arabic (Gulf dialect)' | 'Arabic (Levantine dialect)' | 'French' | 'Spanish' | 'German' | 'Turkish';
-const norm = (x: string) => x.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
-const INTRO_EN = 'Mazen Ahmed Omar is a Mechatronics Engineering student at Zagazig University. He is into robotics, embedded systems and automation, works with Python, C++ and MATLAB, and built an Arduino autonomous car plus a MATLAB medical-nanorobot simulation. He is looking for an engineering internship. Ask me about his skills, projects or how to contact him!';
-const INTRO_AR = 'مازن أحمد عمر طالب هندسة ميكاترونكس بجامعة الزقازيق. مهتم بالروبوتات والأنظمة المدمجة والأتمتة، وبيشتغل بـ Python وC++ وMATLAB، وعمل سيارة ذاتية الحركة بـ Arduino ومحاكاة نانوروبوت طبي بـ MATLAB. وبيدوّر على تدريب هندسي. اسألني عن مهاراته أو مشاريعه أو إزاي تتواصل معاه!';
-const KB: { k: string[]; en: string; ar: string }[] = [
-  { k: ['hi', 'hello', 'hey', 'اهلا', 'مرحبا', 'سلام', 'ازيك', 'هاي', 'صباح', 'مساء'], en: 'Hi! I’m Mezo, your guide to Mazen’s portfolio. Ask me about his skills, projects, studies or how to reach him.', ar: 'أهلًا! أنا ميزو، مرشدك في موقع مازن. اسألني عن مهاراته أو مشاريعه أو دراسته أو إزاي تتواصل معاه.' },
-  { k: ['who are you', 'your name', 'انت مين', 'اسمك', 'انتي مين'], en: 'I’m Mezo, the cartoon guide of this portfolio. I answer questions about Mazen.', ar: 'أنا ميزو، الشخصية الكرتونية اللي بترشدك في موقع مازن وبجاوب عن أي حاجة تخصه.' },
-  { k: ['skill', 'tool', 'python', 'matlab', 'tech', 'مهار', 'تقن', 'برمج', 'يعرف', 'بيعرف'], en: 'Mazen works with Python, C++ and MATLAB; mechatronics, robotics, embedded systems and PLC; SolidWorks and AutoCAD; Arduino, sensors and basic electronics; plus AI and machine learning.', ar: 'مازن بيشتغل بـ Python وC++ وMATLAB، وفي الميكاترونكس والروبوتات والأنظمة المدمجة وPLC، وبيستخدم SolidWorks وAutoCAD وArduino والحساسات، وعنده اهتمام بالـ AI وMachine Learning.' },
-  { k: ['project', 'car', 'nano', 'arduino', 'مشروع', 'مشاريع', 'سيار', 'نانو', 'اعمال'], en: 'Two projects so far: an Arduino autonomous car, and a MATLAB simulation concept of a medical nanorobot for targeted drug delivery (a simulation, not a real medical device).', ar: 'عنده مشروعين: سيارة ذاتية الحركة بـ Arduino، ومحاكاة بـ MATLAB لنانوروبوت طبي لتوصيل الدواء (تصور محاكاة وليس جهازًا حقيقيًا).' },
-  { k: ['book', 'call', 'meeting', 'احجز', 'مكالم', 'ميعاد', 'اجتماع'], en: 'You can book a call with Mazen from the “Book a call” button in the contact section.', ar: 'تقدر تحجز مكالمة مع مازن من زر "احجز مكالمة" في قسم التواصل.' },
-  { k: ['contact', 'email', 'phone', 'linkedin', 'github', 'hire', 'تواصل', 'ايميل', 'رقم', 'موبايل', 'واتس', 'كلم مازن'], en: 'Reach Mazen at eng.mazen.a.omar@gmail.com or +20 102 014 9404, or via LinkedIn and GitHub.', ar: 'تقدر تتواصل مع مازن على eng.mazen.a.omar@gmail.com أو +20 102 014 9404، أو عن طريق LinkedIn وGitHub.' },
-  { k: ['study', 'universit', 'educat', 'college', 'دراس', 'جامع', 'كليه', 'تعليم', 'بيدرس', 'طالب'], en: 'Mazen studies Mechatronics Engineering at Zagazig University, Faculty of Engineering.', ar: 'مازن بيدرس هندسة الميكاترونكس في كلية الهندسة، جامعة الزقازيق.' },
-  { k: ['intern', 'train', 'job', 'career', 'goal', 'تدريب', 'فرصه', 'فرص', 'شغل', 'هدف', 'وظيف'], en: 'He is looking for an engineering internship or training in mechatronics, robotics, automation or embedded systems.', ar: 'بيدور على تدريب هندسي في الميكاترونكس أو الروبوتات أو الأتمتة أو الأنظمة المدمجة.' },
-  { k: ['language', 'english', 'arabic', 'لغه', 'لغات', 'انجليزي'], en: 'Arabic is his native language, and his English level is B1 according to his CV.', ar: 'العربية لغته الأم، وإنجليزيته مستوى B1 حسب السيرة الذاتية.' },
-  { k: ['where', 'location', 'city', 'egypt', 'فين', 'مكان', 'زقازيق', 'مصر', 'ساكن'], en: 'Mazen is based in Zagazig, Egypt.', ar: 'مازن في الزقازيق، مصر.' },
-  { k: ['cv', 'resume', 'سيره', 'سي في'], en: 'You can view or download his CV using the buttons at the top of the page.', ar: 'تقدر تشوف السيرة الذاتية أو تنزلها من الأزرار في أول الصفحة.' },
-  { k: ['about', 'tell me', 'introduce', 'who is', 'mazen', 'عن مازن', 'مين مازن', 'تعريف', 'نبذه', 'احكيلي', 'كلمني', 'حدثني', 'مازن'], en: INTRO_EN, ar: INTRO_AR },
-];
-const hit = (s: string, w: string) => /^[a-z]{1,3}$/.test(w) ? new RegExp('\\b' + w + '\\b').test(s) : s.includes(norm(w));
-const faq = (q: string, ar: boolean) => {
-  const s = norm(q); const e = KB.find(x => x.k.some(w => hit(s, w)));
-  return e ? (ar ? e.ar : e.en) : (ar ? 'مش متأكد إني فهمت 😅 بس دي نبذة سريعة: ' + INTRO_AR : 'Not sure I got that 😅 but here is a quick intro: ' + INTRO_EN);
-};
-const chips = { en: ['Tell me about Mazen', 'What are his skills?', 'His projects', 'How can I contact him?'], ar: ['كلمني عن مازن', 'إيه مهاراته؟', 'مشاريعه', 'أتواصل معاه إزاي؟'] };
+const chips = { en: ['Tell me about Mazen', 'Tell me about yourself', 'What are his skills?', 'His projects', 'How can I contact him?'], ar: ['كلمني عن مازن', 'عرفني بنفسك', 'إيه مهاراته؟', 'مشاريعه', 'أتواصل معاه إزاي؟'] };
 const allSkills = ['Python', 'C++', 'MATLAB', 'Mechatronics', 'Robotics', 'Embedded Systems', 'PLC', 'SolidWorks', 'AutoCAD', 'Arduino', 'Sensors', 'Basic Electronics', 'AI', 'Machine Learning', 'MATLAB Simulation'];
 export default function Home() {
   const [lang, setLang] = useState<Lang>('en');
@@ -81,7 +60,7 @@ export default function Home() {
   }, []);
   const ask = async (override?: string) => {
     const trimmed = (override ?? question).trim();
-    const replyAr = assistantLocale === 'Auto' ? /[\u0600-\u06FF]/.test(trimmed) : assistantLocale.startsWith('Arabic');
+    const replyAr = assistantLocale === 'Auto' ? isArabicText(trimmed) : assistantLocale.startsWith('Arabic');
     if (!trimmed || assistantLoading) return;
     const nextMessages: AssistantMessage[] = [...messages, { role: 'user', content: trimmed }];
     setMessages(nextMessages);
@@ -92,7 +71,7 @@ export default function Home() {
       const response = await fetch('/api/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: nextMessages, locale: assistantLocale === 'Auto' ? (/[\u0600-\u06FF]/.test(trimmed) ? 'Arabic (Egyptian dialect)' : 'the exact same language the visitor wrote in') : assistantLocale }),
+        body: JSON.stringify({ messages: nextMessages, locale: assistantLocale === 'Auto' ? (isArabicText(trimmed) ? 'Arabic (Egyptian dialect)' : 'the exact same language the visitor wrote in') : assistantLocale }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -152,7 +131,7 @@ export default function Home() {
     <section className="section wrap contact-section" id="contact" data-mezo="contact"><div className="section-kicker"><span>05</span>{t.contactTag}</div><div className="contact-grid"><div><h2>{t.contactTitle}</h2><p>{t.contactText}</p></div><div className="contact-links"><a href={`mailto:${L.email}`}><span><Mail size={19}/>{t.email}</span><strong>{L.email}<ArrowUpRight size={16}/></strong></a><button className="copy-btn" onClick={copyEmail}><Copy size={15}/>{isAr?'انسخ الإيميل':'Copy email'}</button><a href={`tel:${L.phone.replace(/[^+\d]/g,'')}`}><span><Phone size={19}/>{t.phone}</span><strong>{L.phone}<ArrowUpRight size={16}/></strong></a><a href={L.linkedin} target="_blank" rel="noreferrer"><span><Linkedin size={19}/>LinkedIn</span><strong>mazen-omar<ArrowUpRight size={16}/></strong></a><a href={L.github} target="_blank" rel="noreferrer"><span><Github size={19}/>GitHub</span><strong>engmazenaomar-max<ArrowUpRight size={16}/></strong></a></div></div><div className="book-row"><a className="button-primary" href={L.calendly || `mailto:${L.email}?subject=${encodeURIComponent('Call request')}`} target={L.calendly ? '_blank' : undefined} rel="noreferrer"><Phone size={15}/>{isAr?'احجز مكالمة':'Book a call'}</a><span>{isAr?'للتدريب أو فرص العمل أو أي تعاون':'For internships, opportunities or collaboration'}</span></div>
       <ContactForm lang={lang} email={L.email}/></section>
 
-    <footer className="footer"><div className="wrap footer-inner"><a className="brand" href="#top"><span className="brand-mark">M<span>.</span></span><span>MAZEN<span className="brand-muted"> / PORTFOLIO</span></span></a><span>{t.footer}</span><span>© {new Date().getFullYear()} MAZEN AHMED OMAR</span><Visits lang={lang}/><a className="footer-link" href="/cv">{isAr?'نسخة للطباعة':'Print CV'}</a><PWA lang={lang}/><a href="/admin" className="owner-link" aria-label="Admin"><Lock size={12}/></a></div><div className="wrap footer-credit">{isAr?'تصميم وتطوير: مازن أحمد عمر':'Designed & built by Mazen Ahmed Omar'}</div></footer>
+    <footer className="footer"><div className="wrap footer-inner"><a className="brand" href="#top"><span className="brand-mark">M<span>.</span></span><span>MAZEN<span className="brand-muted"> / PORTFOLIO</span></span></a><span>{t.footer}</span><span>© {new Date().getFullYear()} MAZEN AHMED OMAR</span></div><div className="wrap footer-bar"><div className="footer-tools"><Visits lang={lang}/><a className="footer-link" href="/cv">{isAr?'نسخة للطباعة':'Print CV'}</a><PWA lang={lang}/></div><div className="footer-credit"><span>{isAr?'تصميم وتطوير: م. مازن أحمد عمر':'Designed & built by Eng. Mazen Ahmed Omar'}</span><a href="/admin" className="owner-link" aria-label="Admin"><Lock size={12}/></a></div></div></footer>
 
     <Mascot lang={lang} open={chatOpen} thinking={assistantLoading} onToggle={()=>setChatOpen(o=>!o)}/>
     <AnimatePresence>{chatOpen && <motion.div className="assistant-panel" initial={{opacity:0,y:20,scale:.94}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:16,scale:.97}} transition={{type:'spring', stiffness:260, damping:24}}>

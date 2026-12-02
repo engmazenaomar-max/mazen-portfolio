@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 type Mood = 'idle' | 'grab' | 'fly' | 'dizzy' | 'happy';
 const ALL = ['happy', 'curious', 'excited', 'surprised', 'determined', 'worried', 'playful'];
+const ACTFACE: Record<string, string> = { hop: 'excited', look: 'curious', stretch: 'happy', tap: 'determined', bounce: 'playful' };
 const FACE: Record<Mood, string> = { idle: 'happy', grab: 'worried', fly: 'excited', dizzy: 'surprised', happy: 'playful' };
 const LINES: Record<string, [string, string]> = {
   about: ['That’s Mazen’s story 📖', 'دي حكاية مازن 📖'], skills: ['His toolbox! 🛠️', 'دي عدة شغله! 🛠️'], projects: ['Time for the projects! 🚀', 'وصلنا للمشاريع! 🚀'],
@@ -13,10 +14,11 @@ export default function Mascot({ lang, open, thinking, onToggle }: { lang: 'en' 
   const box = useRef<HTMLDivElement>(null), tm = useRef(0), seen = useRef(new Set<string>());
   const s = useRef({ x: 0, y: 0, vx: 0, vy: 0, drag: false, moved: 0, lx: 0, ly: 0, ox: 0, oy: 0, flips: 0, dir: 0, t0: 0, raf: 0 });
   const [mood, setMood] = useState<Mood>('idle'); const [say, setSay] = useState('');
-  const tilt = useRef<HTMLDivElement>(null);
+  const turn = useRef<HTMLDivElement>(null), moodRef = useRef<Mood>('idle'); const [act, setAct] = useState('');
   const ar = lang === 'ar';
   const dim = () => ({ w: box.current?.offsetWidth || 60, h: box.current?.offsetHeight || 150 });
   const talk = (m: string, ms = 2200) => { setSay(m); clearTimeout(tm.current); tm.current = window.setTimeout(() => setSay(''), ms); };
+  const doAct = (a: string, ms = 1700) => { setAct(a); window.setTimeout(() => setAct(''), ms); };
   const put = () => { if (box.current) box.current.style.transform = `translate(${s.current.x}px,${s.current.y}px)`; };
   const clamp = () => { const q = s.current, z = dim(); q.x = Math.min(q.x, innerWidth - z.w); q.y = Math.min(q.y, innerHeight - z.h); put(); };
   useEffect(() => {
@@ -26,16 +28,15 @@ export default function Mascot({ lang, open, thinking, onToggle }: { lang: 'en' 
     return () => { clearTimeout(t); removeEventListener('resize', clamp); cancelAnimationFrame(q.raf); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { // subtle 3D head-turn toward the pointer (desktop)
+  useEffect(() => { // head turns toward the pointer (desktop)
     if (matchMedia('(pointer: coarse)').matches) return;
-    const mv = (e: PointerEvent) => { if (s.current.drag || !tilt.current || !box.current) return; const r = box.current.getBoundingClientRect(), c = (v: number) => Math.max(-1, Math.min(1, v)); tilt.current.style.transform = `perspective(600px) rotateY(${c((e.clientX - (r.left + r.width / 2)) / 450) * 16}deg) rotateX(${-c((e.clientY - (r.top + r.height * 0.2)) / 400) * 7}deg)`; };
+    const mv = (e: PointerEvent) => { if (s.current.drag || !turn.current || !box.current) return; const r = box.current.getBoundingClientRect(), c = (v: number) => Math.max(-1, Math.min(1, v)); turn.current.style.transform = `perspective(500px) rotateY(${c((e.clientX - (r.left + r.width / 2)) / 450) * 22}deg) rotateX(${-c((e.clientY - (r.top + r.height * 0.15)) / 400) * 10}deg)`; };
     addEventListener('pointermove', mv); return () => removeEventListener('pointermove', mv);
   }, []);
-  useEffect(() => { // section-aware comments
-    const io = new IntersectionObserver(es => es.forEach(e => { const k = (e.target as HTMLElement).dataset.mezo || ''; if (e.isIntersecting && LINES[k] && !seen.current.has(k) && !s.current.drag) { seen.current.add(k); talk(LINES[k][ar ? 1 : 0], 2800); } }), { rootMargin: '-35% 0px -35% 0px' });
-    document.querySelectorAll('[data-mezo]').forEach(n => io.observe(n)); return () => io.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ar]);
+  useEffect(() => { // random idle actions so the body is never static
+    const id = window.setInterval(() => { if (s.current.drag || document.hidden || moodRef.current !== 'idle') return; const l = ['hop', 'look', 'stretch', 'tap', 'bounce']; doAct(l[Math.floor(Math.random() * l.length)]); }, 6500);
+    return () => clearInterval(id);
+  }, []);
   const step = () => {
     const q = s.current, d = dim(), W = innerWidth - d.w, H = innerHeight - d.h;
     q.vy += 0.7; q.x += q.vx; q.y += q.vy;
@@ -64,10 +65,11 @@ export default function Mascot({ lang, open, thinking, onToggle }: { lang: 'en' 
     const c = (v: number) => Math.max(-45, Math.min(45, v * 1.5)); q.vx = c(q.vx); q.vy = c(q.vy);
     setMood(m => m === 'dizzy' ? m : 'fly'); talk(ar ? 'ويييي! 🚀' : 'Wheee! 🚀', 1500); q.raf = requestAnimationFrame(step);
   };
-  const face = thinking && mood === 'idle' ? 'curious' : mood === 'idle' && open ? 'determined' : FACE[mood];
-  return <div ref={box} className={`mascot ${mood}`} role="button" tabIndex={0} aria-label={ar ? 'افتح الشات مع ميزو' : 'Chat with Mezo'} aria-expanded={open}
+  moodRef.current = mood;
+  const face = thinking && mood === 'idle' ? 'curious' : mood === 'idle' && open ? 'determined' : mood === 'idle' && act ? ACTFACE[act] : FACE[mood];
+  return <div ref={box} className={`mascot ${mood}${act && mood === 'idle' ? ' act-' + act : ''}`} role="button" tabIndex={0} aria-label={ar ? 'افتح الشات مع ميزو' : 'Chat with Mezo'} aria-expanded={open}
     onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}>
     {say && <div className="mascot-say">{say}</div>}
-    <div className="m-bob"><div className="m-tilt" ref={tilt}>{ALL.map(n => <img key={n} className={`m-sprite${n === face ? ' on' : ''}`} src={`/mezo/full-${n}.webp`} alt="" draggable={false} />)}</div></div>
+    <div className="m-char"><img className="m-leg l" src="/mezo/legL.webp" alt="" draggable={false} /><img className="m-leg r" src="/mezo/legR.webp" alt="" draggable={false} /><img className="m-torso" src="/mezo/torso.webp" alt="" draggable={false} /><div className="m-head-turn" ref={turn}><div className="m-head">{ALL.map(n => <img key={n} className={n === face ? 'on' : ''} src={`/mezo/head-${n}.webp`} alt="" draggable={false} />)}</div></div></div>
   </div>;
 }

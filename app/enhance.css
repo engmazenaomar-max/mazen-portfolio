@@ -211,3 +211,38 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:800px),(pointer:coarse){.mascot{width:62px;height:155px}}
 .footer-credit{padding:18px 0 26px;text-align:center;font-size:13px;font-weight:600;color:#9fb2c4;border-top:1px solid var(--line);margin-top:6px}
 [data-theme=light] .footer-credit{color:#44586d}
+/* --- Mezo: layered body (head, torso, legs) with real motion --- */
+.mascot,.mascot.m3d{width:84px;height:211px}
+@media(max-width:800px),(pointer:coarse){.mascot{width:62px;height:156px}}
+.mascot::after{content:'';position:absolute;left:14%;right:14%;bottom:-3px;height:9px;border-radius:50%;background:radial-gradient(#0009,transparent 70%);pointer-events:none}
+.m-char{position:absolute;inset:0;transform-origin:50% 100%;animation:mbreath 3.4s ease-in-out infinite}
+.m-char>img,.m-head-turn,.m-head,.m-head img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.m-head img{opacity:0}.m-head img.on{opacity:1}
+.m-leg.l{transform-origin:37.2% 67.1%}.m-leg.r{transform-origin:64.7% 67.1%}
+.m-head-turn,.m-head{transform-origin:48.7% 30.6%}.m-head{animation:mnod 4.2s ease-in-out infinite}
+@keyframes mbreath{0%,100%{transform:rotate(-.7deg) scaleY(1)}50%{transform:rotate(.7deg) scaleY(1.012)}}
+@keyframes mnod{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.5deg) translateY(1px)}}
+.mascot.grab .m-char{transform-origin:50% 6%;animation:mswing .5s ease-in-out infinite alternate}
+@keyframes mswing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.mascot.grab .m-leg,.mascot.fly .m-leg,.mascot.dizzy .m-leg{animation:mleg .35s ease-in-out infinite alternate;--a:16deg}
+.mascot.grab .m-leg.r,.mascot.fly .m-leg.r,.mascot.dizzy .m-leg.r{animation-direction:alternate-reverse}
+.mascot.fly .m-leg{--a:34deg;animation-duration:.16s}
+@keyframes mleg{from{transform:rotate(calc(var(--a,14deg)*-1))}to{transform:rotate(var(--a,14deg))}}
+.mascot.fly .m-char{transform-origin:50% 52%;animation:mtumble .9s linear infinite}@keyframes mtumble{to{transform:rotate(360deg)}}
+.mascot.dizzy .m-char{animation:mstagger .7s ease-in-out infinite alternate}@keyframes mstagger{from{transform:rotate(-10deg) translateX(-4px)}to{transform:rotate(10deg) translateX(4px)}}
+.mascot.dizzy .m-head{animation:mdiz .5s ease-in-out infinite alternate}@keyframes mdiz{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.mascot.happy .m-char,.mascot.act-hop .m-char{animation:mjump .6s ease-out 1}
+@keyframes mjump{0%{transform:scale(1.08,.9)}35%{transform:translateY(-28px) scale(.95,1.08)}65%{transform:translateY(0) scale(1.08,.92)}100%{transform:none}}
+.mascot.happy .m-leg,.mascot.act-hop .m-leg{animation:mtuck .6s ease-out 1;--s:1}.mascot.happy .m-leg.l,.mascot.act-hop .m-leg.l{--s:-1}
+@keyframes mtuck{40%{transform:rotate(calc(var(--s,1)*18deg))}}
+.mascot.act-bounce .m-char{animation:mbounce .5s ease-in-out 3}@keyframes mbounce{50%{transform:translateY(-10px) scale(.97,1.04)}}
+.mascot.act-stretch .m-char{animation:mstretch 1.5s ease-in-out 1}@keyframes mstretch{40%,60%{transform:scale(.95,1.08)}}
+.mascot.act-stretch .m-head{animation:mhup 1.5s ease-in-out 1}@keyframes mhup{40%,60%{transform:rotate(-7deg) translateY(-3px)}}
+.mascot.act-tap .m-leg.r{animation:mtap .22s ease-in-out 8 alternate}@keyframes mtap{to{transform:rotate(9deg)}}
+.mascot.act-look .m-head{animation:mlook 1.7s ease-in-out 1}@keyframes mlook{0%,100%{transform:perspective(300px) rotateY(0)}30%{transform:perspective(300px) rotateY(-30deg)}70%{transform:perspective(300px) rotateY(30deg)}}
+@media(prefers-reduced-motion:reduce){.mascot *{animation:none!important}}
+/* --- footer: clean two-row layout --- */
+.footer-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 0 22px;border-top:1px solid var(--line);font-size:12px}
+.footer-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.footer-tools .visits,.footer-tools .footer-link{margin:0}
+.footer-credit{display:flex;align-items:center;gap:8px;padding:0;margin:0;border:0;text-align:start;font-size:12.5px;font-weight:600;color:#9fb2c4}
+@media(max-width:700px){.footer-bar{flex-direction:column;align-items:center;text-align:center}}
