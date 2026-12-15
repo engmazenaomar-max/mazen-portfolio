@@ -21,7 +21,7 @@ export const copy = {
     p1type: 'ROBOTICS · ARDUINO', p2type: 'MATLAB · SIMULATION · AI CONCEPT',
     objectiveTag: 'WHAT I’M LOOKING FOR', objectiveTitle: 'Ready to learn by building.', objective: 'Seeking an engineering internship or practical training opportunity in mechatronics, robotics, automation, embedded systems, or related fields — where I can apply my knowledge, learn from experienced engineers, and contribute to real-world projects.',
     contactTag: 'LET’S CONNECT', contactTitle: 'Have a project in mind?', contactText: 'I’m open to internships, technical training, collaborations, and project-based opportunities.', email: 'Email me', phone: 'Call me', location: 'Zagazig, Egypt', footer: 'Designed with curiosity. Built for what’s next.',
-    assistant: 'Ask about Mazen', assistantSub: 'A small portfolio guide', assistantPlaceholder: 'Ask about skills or projects…',
+    assistant: 'Mezo', assistantSub: 'A small portfolio guide', assistantPlaceholder: 'Ask about skills or projects…',
   },
   ar: {
     nav: ['نبذة عني', 'المهارات', 'المشاريع', 'تواصل'],
@@ -45,6 +45,6 @@ export const copy = {
     p1type: 'روبوتات · ARDUINO', p2type: 'MATLAB · محاكاة · مفهوم ذكاء اصطناعي',
     objectiveTag: 'ما أبحث عنه', objectiveTitle: 'مستعد للتعلم من خلال التنفيذ.', objective: 'أبحث عن فرصة تدريب هندسي في الميكاترونكس أو الروبوتات أو الأتمتة أو الأنظمة المدمجة، أستطيع من خلالها تطبيق معرفتي والتعلم من المهندسين ذوي الخبرة والمساهمة في مشاريع واقعية.',
     contactTag: 'لنتواصل', contactTitle: 'هل لديك مشروع أو فرصة؟', contactText: 'منفتح على فرص التدريب والتعلم التقني والتعاون والمشاريع المشتركة.', email: 'راسلني', phone: 'اتصل بي', location: 'الزقازيق، مصر', footer: 'صُنع بشغف الاستكشاف. واستعدادًا لما هو قادم.',
-    assistant: 'اسأل عن مازن', assistantSub: 'مساعد بسيط للتعريف بالموقع', assistantPlaceholder: 'اسأل عن المهارات أو المشاريع…',
+    assistant: 'ميزو · Mezo', assistantSub: 'مساعد بسيط للتعريف بالموقع', assistantPlaceholder: 'اسأل عن المهارات أو المشاريع…',
   }
 };

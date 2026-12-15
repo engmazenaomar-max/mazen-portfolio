@@ -19,7 +19,8 @@ Rules: Answer as a helpful portfolio representative. Be accurate and modest. Nev
 
 export async function POST(request: Request) {
   const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
+  const gKey = process.env.GEMINI_API_KEY;
+  if (!apiKey && !gKey) {
     return NextResponse.json({
       error: 'AI_NOT_CONFIGURED',
       message: 'The AI assistant is built, but it needs an OpenAI API key in the server environment before it can answer live questions.'
@@ -35,6 +36,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'EMPTY_QUESTION' }, { status: 400 });
     }
 
+    if (!apiKey && gKey) {
+      const sys = `You are Mezo, the friendly cartoon assistant on Mazen's portfolio (a young, cheerful guide). Introduce yourself as Mezo only if asked. Respond in this exact language/dialect: ${locale}. ${portfolioFacts}`;
+      const gr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || 'gemini-2.5-flash'}:generateContent`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: messages.map((m: any) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content ?? '').slice(0, 2000) }] })), generationConfig: { temperature: 0.55, maxOutputTokens: 500 } }),
+      });
+      const gd = await gr.json();
+      if (!gr.ok) return NextResponse.json({ error: 'AI_PROVIDER_ERROR', message: gd?.error?.message || 'Gemini request failed.' }, { status: gr.status });
+      const ans = (gd?.candidates?.[0]?.content?.parts || []).map((x: { text?: string }) => x.text || '').join('').trim();
+      return ans ? NextResponse.json({ answer: ans }) : NextResponse.json({ error: 'EMPTY_AI_RESPONSE' }, { status: 502 });
+    }
+
     const upstream = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -46,7 +59,7 @@ export async function POST(request: Request) {
         temperature: 0.55,
         max_tokens: 500,
         messages: [
-          { role: 'system', content: `You are Mazen's multilingual portfolio assistant. Respond in this exact language/dialect: ${locale}. Match the visitor's tone naturally, but do not switch dialect unless asked. You may understand mixed-language and Arabizi input. ${portfolioFacts}` },
+          { role: 'system', content: `You are Mezo, the friendly cartoon assistant on Mazen's portfolio (a young, cheerful guide). Introduce yourself as Mezo only if asked. Respond in this exact language/dialect: ${locale}. Match the visitor's tone naturally, but do not switch dialect unless asked. You may understand mixed-language and Arabizi input. ${portfolioFacts}` },
           ...messages.map((m: any) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content ?? '').slice(0, 2000) })),
         ],
       }),
@@ -64,4 +77,8 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: 'SERVER_ERROR', message: 'Something went wrong while contacting the assistant.' }, { status: 500 });
   }
+}
+
+export async function GET() {
+  return NextResponse.json({ provider: process.env.OPENAI_API_KEY ? 'openai' : process.env.GEMINI_API_KEY ? 'gemini' : 'none' });
 }
