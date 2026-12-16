@@ -8,7 +8,7 @@ const LINES: Record<string, [string, string]> = {
   about: ['That’s Mazen’s story 📖', 'دي حكاية مازن 📖'], skills: ['His toolbox! 🛠️', 'دي عدة شغله! 🛠️'], projects: ['Time for the projects! 🚀', 'وصلنا للمشاريع! 🚀'],
   'arduino-car': ['That’s the Arduino car! 🚗', 'ده مشروع العربية الذاتية! 🚗'], 'nano-robot': ['A medical nanorobot simulation! 🧬', 'محاكاة النانوروبوت الطبي! 🧬'],
   'green-brine': ['Smart desalination, love it! 💧', 'تحلية مياه ذكية! 💧'], solarloop: ['Solar power meets cooling ☀️❄️', 'الشمس والتبريد مع بعض ☀️❄️'], 'sar-drone': ['A rescue drone! 🚁', 'درون إنقاذ! 🚁'],
-  goal: ['His goal: an internship! 🎯', 'هدفه تدريب هندسي! 🎯'], timeline: ['The story so far 🧭', 'حكاية الرحلة لحد دلوقتي 🧭'], contact: ['Say hi to Mazen! 💌', 'كلّم مازن! 💌'],
+  goal: ['His goal: an internship! 🎯', 'هدفه تدريب هندسي! 🎯'], timeline: ['The story so far 🧭', 'حكاية الرحلة لحد دلوقتي 🧭'], youtube: ['Mazen’s YouTube channel 🎬', 'قناة مازن على يوتيوب 🎬'], notes: ['Short engineering notes 📝', 'ملاحظات هندسية قصيرة 📝'], contact: ['Say hi to Mazen! 💌', 'كلّم مازن! 💌'],
 };
 export default function Mascot({ lang, open, thinking, onToggle }: { lang: 'en' | 'ar'; open: boolean; thinking: boolean; onToggle: () => void }) {
   const box = useRef<HTMLDivElement>(null), tm = useRef(0), seen = useRef(new Set<string>());

@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
 
+import { projects } from '../../../lib/projects';
+import ov from '../../../content/overrides.json';
+const caseFacts = (() => { const pm = (ov as unknown as { projectMeta?: Record<string, { case?: Record<string, Record<string, string>> }> }).projectMeta || {}; return projects.map(p => { const c = pm[p.slug]?.case, extra = c ? Object.entries({ ...(c.en || {}), ...(c.ar || {}) }).map(([k, v]) => `${k}: ${v}`).join(' | ') : ''; return `- ${p.en.title} (${p.en.type}): ${p.en.summary} Highlights: ${p.en.points.join('; ')}.${extra ? ' Details: ' + extra : ''}`; }).join('\n'); })();
+const projectFacts = `\nProjects (only use these facts; do not invent results or numbers):\n${caseFacts}\n`;
 const portfolioFacts = `
 Verified portfolio facts about Mazen Ahmed Omar:
 - He is a Mechatronics Engineering student at Zagazig University, Faculty of Engineering. Always write the university as "Zagazig University" / "جامعة الزقازيق". Never add "National", "National University", or "الأهلية".
@@ -37,7 +41,7 @@ export async function POST(request: Request) {
     }
 
     if (!apiKey && gKey) {
-      const sys = `You are Mezo, the friendly cartoon assistant on Mazen's portfolio (a young, cheerful guide). Introduce yourself as Mezo only if asked. Respond in this exact language/dialect: ${locale}. ${portfolioFacts}`;
+      const sys = `You are Mezo, the friendly cartoon assistant on Mazen's portfolio (a young, cheerful guide). Introduce yourself as Mezo only if asked. Respond in this exact language/dialect: ${locale}. ${portfolioFacts}${projectFacts}`;
       const gr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || 'gemini-2.5-flash'}:generateContent`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: messages.map((m: any) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content ?? '').slice(0, 2000) }] })), generationConfig: { temperature: 0.55, maxOutputTokens: 500 } }),
@@ -59,7 +63,7 @@ export async function POST(request: Request) {
         temperature: 0.55,
         max_tokens: 500,
         messages: [
-          { role: 'system', content: `You are Mezo, the friendly cartoon assistant on Mazen's portfolio (a young, cheerful guide). Introduce yourself as Mezo only if asked. Respond in this exact language/dialect: ${locale}. Match the visitor's tone naturally, but do not switch dialect unless asked. You may understand mixed-language and Arabizi input. ${portfolioFacts}` },
+          { role: 'system', content: `You are Mezo, the friendly cartoon assistant on Mazen's portfolio (a young, cheerful guide). Introduce yourself as Mezo only if asked. Respond in this exact language/dialect: ${locale}. Match the visitor's tone naturally, but do not switch dialect unless asked. You may understand mixed-language and Arabizi input. ${portfolioFacts}${projectFacts}` },
           ...messages.map((m: any) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content ?? '').slice(0, 2000) })),
         ],
       }),
