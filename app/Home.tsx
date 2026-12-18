@@ -2,8 +2,6 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import Pulse from './Pulse';
-import Mascot from './Mascot';
 import PWA from './PWA';
 import { faq, isArabicText } from '../lib/faq';
 import Visits from './Visits';
@@ -12,10 +10,12 @@ import YouTubeSection from './YouTubeSection';
 import Notes from './Notes';
 import dynamic from 'next/dynamic';
 const Journey = dynamic(() => import('./Journey'), { ssr: false });
+const Pulse = dynamic(() => import('./Pulse'), { ssr: false });
+const Cursor = dynamic(() => import('./Cursor'), { ssr: false });
+const Gear = dynamic(() => import('./Gear'), { ssr: false });
+const Mascot = dynamic(() => import('./Mascot'), { ssr: false });
 import ProjectVisual from './ProjectVisual';
 import { projects, statusText, type Status } from '../lib/projects';
-import Cursor from './Cursor';
-import Gear from './Gear';
 import Repos from './Repos';
 import ContactForm from './ContactForm';
 import { copy } from './copy';

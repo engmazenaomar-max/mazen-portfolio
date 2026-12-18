@@ -343,3 +343,6 @@ html.in-journey main>*:not(.j-overlay),html.in-journey main>*:not(.j-overlay) *{
 .cv-foot{margin-top:26px;padding-top:10px;border-top:1px solid #cfd8e2;font-size:11px;color:#6b7c8e;line-height:1.7}
 .proj-case{white-space:pre-line}.proj-code{background:#08111c;border:1px solid var(--line);padding:16px;overflow:auto;font:12.5px/1.7 var(--mono);color:#cfe}.proj-files{display:flex;gap:10px;flex-wrap:wrap}.proj-files a{padding:10px 16px;border:1px solid #2de2c866;border-radius:24px;color:var(--cyan);text-decoration:none;font-size:13px}
 .cv-sheet ul{margin:4px 0;padding-inline-start:20px}.admin-case{display:flex;flex-direction:column;gap:8px;margin:10px 0}.admin-colors input[type=checkbox]{width:20px;height:20px;padding:0}
+/* --- fixes: ghost <button>, mascot bubble near screen edges --- */
+button.button-ghost{appearance:none;-webkit-appearance:none;background:transparent;color:var(--text);font-family:inherit;cursor:pointer}
+.mascot-say.r{left:auto;right:0;transform:none}.mascot-say.l{left:0;transform:none}

@@ -50,7 +50,7 @@ export default function Journey({ lang, origin, email, calendly, onClose }: { la
   const ar = lang === 'ar', t = TX[lang];
   const isLite = typeof matchMedia !== 'undefined' && matchMedia('(max-width:800px), (pointer:coarse)').matches;
   const [mode, setMode] = useState<'3d' | 'story'>(() => typeof navigator !== 'undefined' && ((navigator.hardwareConcurrency || 8) <= 2 || ((navigator as unknown as { deviceMemory?: number }).deviceMemory || 8) <= 1) ? 'story' : '3d');
-  const [low, setLow] = useState(false), [snd, setSnd] = useState(false), [vol, setVol] = useState(0.7), [tour, setTour] = useState(false), [focus, setFocus] = useState(-1), [chap, setChap] = useState(0), [hot, setHot] = useState<{ k: Kind; i: number } | null>(null), [xr, setXr] = useState({ vr: false, ar: false }), [toast, setToast] = useState('');
+  const spdRef = useRef(2), [spd, setSpd] = useState(2), [low, setLow] = useState(false), [snd, setSnd] = useState(false), [vol, setVol] = useState(0.7), [tour, setTour] = useState(false), [focus, setFocus] = useState(-1), [chap, setChap] = useState(0), [hot, setHot] = useState<{ k: Kind; i: number } | null>(null), [xr, setXr] = useState({ vr: false, ar: false }), [toast, setToast] = useState('');
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(''), 2000); };
   const toggleSound = async () => {
     if (!au.current) { const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext, ac = new AC(); au.current = { ac, ...ambient(ac) }; }
@@ -142,7 +142,10 @@ export default function Journey({ lang, origin, email, calendly, onClose }: { la
     const onMove = (e: PointerEvent) => { mouse.tx = (e.clientX / innerWidth - 0.5) * 2; mouse.ty = (e.clientY / innerHeight - 0.5) * 2; hover = pick(e); sce.style.cursor = hover ? 'pointer' : 'default'; };
     const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; stopTour(); };
     const onUp = (e: PointerEvent) => { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) { const o = pick(e); if (o) { restore(); location.href = `/projects/${o.userData.slug}`; } } };
-    tourToggle.current = () => { tourRef.current = !tourRef.current; setTour(tourRef.current); };
+    // guided tour: timed camera moves with holds (explode view at every project); speed x1/x2/x3
+    const STEPS: { to: number; dur: number; hold: number }[] = [{ to: 0.03, dur: 1.2, hold: 2.2 }, { to: 0.11, dur: 3, hold: 2.8 }, { to: 0.22, dur: 3, hold: 2.8 }, ...KINDS.flatMap((_, i) => [{ to: dwS(i) + 0.003, dur: 3.2, hold: 1.6 }, { to: dwS(i) + DW * 0.55, dur: 3.2, hold: 2.4 }]), { to: 0.93, dur: 3.5, hold: 2.8 }, { to: 1, dur: 3, hold: 3 }];
+    const tSt = { i: 0, t: 0, from: 0, phase: 'move' as 'move' | 'hold' };
+    tourToggle.current = () => { tourRef.current = !tourRef.current; if (tourRef.current) { const k = STEPS.findIndex(s => s.to > p + 0.005); tSt.i = k < 0 ? 0 : k; tSt.t = 0; tSt.phase = 'move'; tSt.from = k < 0 ? 0 : p; } setTour(tourRef.current); };
     let snapT = 0; const onScroll = () => { clearTimeout(snapT); if (tourRef.current || r.xr.isPresenting) return; snapT = window.setTimeout(() => { const q = sce.scrollTop / max; for (let i = 0; i < 5; i++) { const l = (q - trS(i)) / TRAV; if (l > 0.35 && l < 1) { goTo.current(dwS(i) + 0.004); return; } if (l > 0 && l <= 0.35 && i > 0) { goTo.current(dwE(i - 1)); return; } } }, 170); };
     key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); else if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); stopTour(); const n = CHAP_P.findIndex(c => c > p + 0.008); goTo.current(CHAP_P[n < 0 ? 9 : n]); } else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); stopTour(); let n = 0; CHAP_P.forEach((c, i) => { if (c < p - 0.008) n = i; }); goTo.current(CHAP_P[n]); } else if (e.key === ' ') { e.preventDefault(); tourToggle.current(); } };
     sce.addEventListener('pointermove', onMove); sce.addEventListener('pointerdown', onDown); sce.addEventListener('pointerup', onUp); sce.addEventListener('scroll', onScroll, { passive: true }); sce.addEventListener('wheel', stopTour, { passive: true }); addEventListener('keydown', key); addEventListener('resize', onResize);
@@ -166,7 +169,7 @@ export default function Journey({ lang, origin, email, calendly, onClose }: { la
       if (slow > 1.5 && dpr > 1) { dpr = Math.max(1, dpr * 0.75); r.setPixelRatio(dpr); bloomC?.setPixelRatio(dpr); finC?.setPixelRatio(dpr); onResize(); slow = 0; ema = 0.016; }
       slow2 = time > 7 && dpr <= 1 && ema > 0.05 ? slow2 + dt : 0; if (slow2 > 3) { setMode('story'); return; }
       if (vrOn) { vrModels.forEach((m, i) => m.update(time, ss(0, 1, Math.sin(time * 0.35 + i) * 0.5 + 0.5))); r.toneMapping = THREE.NoToneMapping; r.render(sc, cam); return; }
-      if (tourRef.current) { const inD = KINDS.some((_, i) => p >= dwS(i) && p < dwE(i)); sce.scrollTop += max * 0.00026 * (dt * 60) * (inD ? 0.45 : 1); if (p > 0.995) { tourRef.current = false; setTour(false); } }
+      if (tourRef.current) { const st = STEPS[tSt.i]; if (!st) { tourRef.current = false; setTour(false); } else { tSt.t += dt * spdRef.current; if (tSt.phase === 'move') { const k = ss(0, 1, tSt.t / st.dur); sce.scrollTop = (tSt.from + (st.to - tSt.from) * k) * max; if (tSt.t >= st.dur) { tSt.phase = 'hold'; tSt.t = 0; } } else if (tSt.t >= st.hold) { tSt.from = st.to; tSt.i++; tSt.t = 0; tSt.phase = 'move'; } } }
       const target = sce.scrollTop / max; p += (target - p) * (reduce ? 0.3 : lite ? 0.14 : 0.06); velS += (Math.abs(target - p) - velS) * 0.1;
       warp = Math.max(0, warp - dt / 2.6); const w = warp * warp; tm.opacity = w * 0.55;
       const u = uOf(Math.min(1, Math.max(0, p))), c = at(u), tg2 = curve.getTangentAt(Math.min(1, Math.max(0, u))); mouse.x += (mouse.tx - mouse.x) * 0.05; mouse.y += (mouse.ty - mouse.y) * 0.05;
@@ -216,7 +219,7 @@ export default function Journey({ lang, origin, email, calendly, onClose }: { la
     <div className="j-ui">
       <div className="j-toprail"><div ref={bar} /></div>
       <div className="j-top"><span>MAZEN <i>/ {ar ? 'الرحلة' : 'JOURNEY'}</i></span><div className="j-tools">
-        <button onClick={() => tourToggle.current()}>{tour ? '⏸' : '▶'} {ar ? 'جولة' : 'Tour'}</button>
+        <button onClick={() => tourToggle.current()}>{tour ? '⏸' : '▶'} {ar ? 'جولة' : 'Tour'}</button><button onClick={() => { const n = spd >= 3 ? 1 : spd + 1; spdRef.current = n; setSpd(n); }} title="Tour speed">×{spd}</button>
         <button onClick={toggleSound} aria-pressed={snd}>{snd ? '🔊' : '🔇'} {ar ? 'الصوت' : 'Sound'}</button>
         {snd && <input className="j-vol" type="range" min="0" max="1" step="0.05" value={vol} onChange={e => setVol(+e.target.value)} aria-label="Volume" />}
         <button onClick={() => { const n = !low; setLow(n); applyQ.current(n); }}>{ar ? 'الجودة: ' : 'Quality: '}{low ? (ar ? 'منخفضة' : 'Low') : (ar ? 'عالية' : 'High')}</button>

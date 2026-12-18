@@ -13,11 +13,11 @@ const LINES: Record<string, [string, string]> = {
 export default function Mascot({ lang, open, thinking, onToggle }: { lang: 'en' | 'ar'; open: boolean; thinking: boolean; onToggle: () => void }) {
   const box = useRef<HTMLDivElement>(null), tm = useRef(0), seen = useRef(new Set<string>());
   const s = useRef({ x: 0, y: 0, vx: 0, vy: 0, drag: false, moved: 0, lx: 0, ly: 0, ox: 0, oy: 0, flips: 0, dir: 0, t0: 0, raf: 0 });
-  const [mood, setMood] = useState<Mood>('idle'); const [say, setSay] = useState('');
+  const [mood, setMood] = useState<Mood>('idle'); const [say, setSay] = useState(''); const [side, setSide] = useState<'l' | 'r'>('r');
   const turn = useRef<HTMLDivElement>(null), moodRef = useRef<Mood>('idle'); const [act, setAct] = useState('');
   const ar = lang === 'ar';
   const dim = () => ({ w: box.current?.offsetWidth || 60, h: box.current?.offsetHeight || 150 });
-  const talk = (m: string, ms = 2200) => { setSay(m); clearTimeout(tm.current); tm.current = window.setTimeout(() => setSay(''), ms); };
+  const talk = (m: string, ms = 2200) => { setSide(s.current.x > innerWidth / 2 ? 'r' : 'l'); setSay(m); clearTimeout(tm.current); tm.current = window.setTimeout(() => setSay(''), ms); };
   const doAct = (a: string, ms = 1700) => { setAct(a); window.setTimeout(() => setAct(''), ms); };
   const put = () => { if (box.current) box.current.style.transform = `translate(${s.current.x}px,${s.current.y}px)`; };
   const clamp = () => { const q = s.current, z = dim(); q.x = Math.min(q.x, innerWidth - z.w); q.y = Math.min(q.y, innerHeight - z.h); put(); };
@@ -74,7 +74,7 @@ export default function Mascot({ lang, open, thinking, onToggle }: { lang: 'en' 
   const face = thinking && mood === 'idle' ? 'curious' : mood === 'idle' && open ? 'determined' : mood === 'idle' && act ? ACTFACE[act] : FACE[mood];
   return <div ref={box} className={`mascot ${mood}${act && mood === 'idle' ? ' act-' + act : ''}`} role="button" tabIndex={0} aria-label={ar ? 'افتح الشات مع ميزو' : 'Chat with Mezo'} aria-expanded={open}
     onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}>
-    {say && <div className="mascot-say">{say}</div>}
+    {say && <div className={`mascot-say ${side}`}>{say}</div>}
     <div className="m-char"><img className="m-leg l" src="/mezo/legL.webp" alt="" draggable={false} /><img className="m-leg r" src="/mezo/legR.webp" alt="" draggable={false} /><img className="m-torso" src="/mezo/torso.webp" alt="" draggable={false} /><div className="m-head-turn" ref={turn}><div className="m-head">{ALL.map(n => <img key={n} className={n === face ? 'on' : ''} src={`/mezo/head-${n}.webp`} alt="" draggable={false} />)}</div></div></div>
   </div>;
 }
